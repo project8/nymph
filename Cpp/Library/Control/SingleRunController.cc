@@ -291,8 +291,14 @@ namespace Nymph
                 // made by ChainIsQuitting() is not overwritten here.
                 this->Cancel( chainThrew ? RETURN_ERROR : RETURN_SUCCESS );
 
-                if( chainThrew ) LERROR( contlog, "Processing ended abnormally" );
-                else LPROG( contlog, "Processing is complete" );
+                if( chainThrew ) 
+                {
+                    LERROR( contlog, "Processing ended abnormally" );
+                }
+                else 
+                {
+                    LPROG( contlog, "Processing is complete" );
+                }
             }
             catch( scarab::base_exception& e )
             {
