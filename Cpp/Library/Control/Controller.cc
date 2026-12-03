@@ -33,7 +33,19 @@ namespace Nymph
     }
 
     Controller::~Controller()
-    {}
+    {
+        // The constructor registered this object with the ControlAccess singleton, which holds a
+        // non-owning pointer and outlives any Controller.  Clear it, or anything reaching the
+        // control after the run (ControlAccess outlives RunNymph's local controller) dereferences
+        // a destroyed object.  ControlAccess checks for null on every accessor and throws, so
+        // clearing turns undefined behavior into a clear error.
+        // Only clear it if it still points here, in case another Controller has since registered.
+        ControlAccess* access = ControlAccess::get_instance();
+        if( access->GetControl() == this )
+        {
+            access->SetControl( nullptr );
+        }
+    }
 
     void Controller::Configure( const scarab::param_node& node )
     {
@@ -132,12 +144,12 @@ namespace Nymph
             }
             catch( const QuitChain& e )
             {
-                // not necessarily an error, so don't set quitAfterThis to true
+                // not necessarily an error
                 LINFO( contlog, "Chain <" << name << "> exited with QuitChain" );
             }
             catch( const scarab::base_exception& e )
             {
-                // this is an error, so set quitAfterThis to true
+                // this is an error
                 LERROR( contlog, "Chain <" << name << "> exited with an exception" );
                 PrintException( e );
                 this->Cancel( RETURN_ERROR );

@@ -191,6 +191,11 @@ namespace Nymph
             {
                 LPROG( contlog, "Starting multi-threaded processing" );
 
+                // Whether any chain exited with an exception.  Tracked separately from
+                // quitAfterThis below, which is also set by a plain cancellation; that is not
+                // necessarily an error, so it must not be reported as one.
+                bool chainThrew = false;
+
                 for (auto rqIter = fRunQueue.begin(); rqIter != fRunQueue.end(); ++rqIter)
                 {
                     { // scope for mutex lock
@@ -259,6 +264,7 @@ namespace Nymph
                                 LERROR( contlog, "Thread had exited with an exception" );
                                 PrintException( e );
                                 quitAfterThis = true;
+                                chainThrew = true;
                             }
                         }
                         else
@@ -279,10 +285,14 @@ namespace Nymph
 
                 } // end for loop over the run-queue
 
-                // we have to cancel on success to make sure anything waiting on the control in some way finishes up
-                this->Cancel( RETURN_SUCCESS );
+                // we have to cancel to make sure anything waiting on the control in some way finishes up.
+                // The code matters: this is also reached after breaking out of the run queue because a
+                // chain threw.  Cancel() keeps only the first code, so an error cancellation already
+                // made by ChainIsQuitting() is not overwritten here.
+                this->Cancel( chainThrew ? RETURN_ERROR : RETURN_SUCCESS );
 
-                LPROG( contlog, "Processing is complete" );
+                if( chainThrew ) LERROR( contlog, "Processing ended abnormally" );
+                else LPROG( contlog, "Processing is complete" );
             }
             catch( scarab::base_exception& e )
             {
