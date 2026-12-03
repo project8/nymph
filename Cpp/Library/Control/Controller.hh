@@ -89,6 +89,9 @@ namespace Nymph
             MEMVAR_REF_MUTABLE( std::condition_variable, CondVarBreak );
             MEMVAR_NOSET( bool, BreakFlag );
 
+            /// Caches the return code whenever a chain exited with an exception.
+            MEMVAR_NOSET( int, ReturnCode );
+
         protected:
             void do_cancellation( int code );
 

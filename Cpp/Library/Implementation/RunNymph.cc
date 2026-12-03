@@ -54,7 +54,7 @@ namespace Nymph
 
             LPROG( nlog, "That's all, folks!" );
 
-            return RETURN_SUCCESS;
+            return controller.GetReturnCode();
         }
         catch( scarab::base_exception& e )
         {

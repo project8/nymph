@@ -25,6 +25,7 @@ namespace Nymph
             fCondVarContinue(),
             fCondVarBreak(),
             fBreakFlag( false ),
+            fReturnCode( RETURN_SUCCESS ),
             fReturnBuffer(),
             fReturnMutex()
     {
@@ -150,6 +151,8 @@ namespace Nymph
     {
         std::unique_lock< std::mutex > lock( fMutex );
         LDEBUG( contlog, "CANCEL called" );
+        // Cache the return code so it's accessible outside of the cancellation
+        fReturnCode = code;
         fCondVarBreak.notify_all();
         return;
     }
